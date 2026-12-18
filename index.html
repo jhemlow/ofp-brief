@@ -3236,10 +3236,10 @@ function wxWanted(){
 function renderWxAdd(){
   const s = store.get(xwxKey()) || ''; const f = store.get(xwxKey() + '.f'); const want = wxWanted();
   return '<div class="card" id="wxAddCard"><h3>Live weather <span class="r small muted">non-package airports</span></h3>' +
-    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="liveGo">' + (f ? 'Refresh live weather' : 'Get live weather') + ' (' + want.length + ' airports)</button><span class="small" id="liveMsg">' + (f ? 'Live TAFs for ' + f.n + ' airports, fetched ' + H(f.at) + ' (' + Math.round((Date.now() - f.at) / 60000) + ' min ago) · Airfield Directory' : 'Fetches automatically on load') + '</span></div>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="liveGo">' + (f ? 'Refresh live weather' : 'Get live weather') + ' (' + want.length + ' airports)</button><span class="small" id="liveMsg">' + (f ? 'Live TAFs for ' + f.n + ' airports, fetched ' + H(f.at) + ' (' + Math.round((Date.now() - f.at) / 60000) + ' min ago) · ' + (f.src || 'Airfield Directory') : 'Fetches automatically on load') + '</span></div>' +
     (f && f.got ? '<div class="small" style="margin-top:4px"><span style="color:var(--green)">TAF received:</span> <span class="mono">' + (f.got.join(' ') || '—') + '</span>' + (f.none && f.none.length ? ' · <span style="color:var(--amber)">no TAF issued:</span> <span class="mono">' + f.none.join(' ') + '</span>' : '') + (f.fail && f.fail.length ? ' · <span style="color:var(--red)">failed:</span> <span class="mono">' + f.fail.join(' ') + '</span>' : '') + '</div>' : '') +
     '<div class="small muted" style="margin-top:4px">Still without a TAF: <span class="mono sel">' + (want.join(' ') || 'none') + '</span></div>' +
-    '<div class="nfaint" style="margin-top:4px">Airfield Directory (third-party, not for flight planning) — cross-check against dispatch and ACARS.</div>' +
+    '<div class="nfaint" style="margin-top:4px">' + (window.__OFP_OFFLINE ? 'MET Norway' : 'Airfield Directory') + ' (third-party, not for flight planning) — cross-check against dispatch and ACARS. Fetched data is kept for use in flight.</div>' +
     '<details style="margin-top:6px"' + (s ? ' open' : '') + '><summary class="small">Or paste TAFs/METARs yourself (ACARS, ForeFlight, NAV CANADA…)</summary>' +
     '<textarea id="xwxIn" rows="4" placeholder="TAF CYFC 040340Z 0404/0416 31010KT P6SM SCT030 …" style="width:100%;margin-top:6px;font:13px var(--mono);background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px">' + esc(s) + '</textarea>' +
     '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><button class="btn melbtn" id="xwxGo">Use pasted weather</button>' + (s ? '<button class="btn melbtn" id="xwxClr">Clear</button>' : '') + '<span class="small muted" id="xwxMsg">' + (s ? C.parseExtraWx(s).length + ' pasted report(s) in use' : '') + '</span></div></details></div>';
@@ -3249,7 +3249,7 @@ function renderNotamAdd(){
   const unchecked = [...new Set(Z.map(z => z.icao).concat(divOptionsAt(R.t.off + (R.t.on - R.t.off) / 2).map(o => o.icao)))].filter(i => !C.notamFactors(R, i, R.t.on).checked);
   const xs = R.xnotams || [];
   return '<div class="card" id="notamAddCard"><h3>Live NOTAMs <span class="r small muted">used in ranking</span></h3>' +
-    '<details><summary class="small">How NOTAMs change the ranking ›</summary><div class="small muted" style="margin-top:4px">Package NOTAMs already count: aerodrome closed = ruled out; fire cover (RFF) reduced +30 min; fuel limited +15; PPR +10; customs +10; runway closure, reduced declared distances, ILS/approach aids U/S, parking +3 to +5 each. Airports outside the package are fetched live through Parallel Search: Canadian airports from NAV CANADA (CFPS), all others from the FAA international NOTAM feed (via amenai.net). Not an official briefing — cross-check with dispatch.</div></details>' +
+    '<details><summary class="small">How NOTAMs change the ranking ›</summary><div class="small muted" style="margin-top:4px">Package NOTAMs already count: aerodrome closed = ruled out; fire cover (RFF) reduced +30 min; fuel limited +15; PPR +10; customs +10; runway closure, reduced declared distances, ILS/approach aids U/S, parking +3 to +5 each. Airports outside the package are fetched live: in claude.ai through Parallel Search (Canadian airports from NAV CANADA CFPS, all others from the FAA international NOTAM feed via amenai.net); in the offline iPad app, all from amenai.net. Fetched NOTAMs are kept for use in flight. Not an official briefing — cross-check with dispatch.</div></details>' +
     (function(){ const nf = store.get(xwxKey() + '.nf'); return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn" id="nfGo">' + (nf ? 'Refresh NOTAMs' : 'Get NOTAMs') + ' (' + notamWanted().length + ' airports)</button><span class="small" id="nfMsg">' + (nf ? nf.items.length + ' NOTAMs for ' + nf.covered.length + ' airports, fetched ' + H(nf.at) + ' (' + Math.round((Date.now() - nf.at) / 60000) + ' min ago)' + (nf.fail && nf.fail.length ? ' · <span style="color:var(--red)">failed: ' + nf.fail.join(' ') + '</span>' : '') : 'Fetches automatically on load') + '</span></div>'; })() +
     (unchecked.length ? '<div class="small" style="margin-top:6px;color:var(--amber)"><b>Best-option airports with no NOTAM check:</b> <span class="mono sel">' + unchecked.join(' ') + '</span></div>' : '<div class="small" style="margin-top:6px;color:var(--green)">Every best-option airport has NOTAMs checked.</div>') +
     '<details style="margin-top:6px"' + (store.get(xwxKey() + '.n') ? ' open' : '') + '><summary class="small">Or paste NOTAMs yourself</summary><textarea id="xnIn" rows="4" placeholder="Paste NOTAMs — ICAO format (A) B) C) E)), NAV CANADA or FAA format" style="width:100%;margin-top:6px;font:13px var(--mono);background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px">' + esc(s) + '</textarea>' +
@@ -3262,9 +3262,10 @@ function notamWanted(){
   return out.slice(0, 40);
 }
 async function fetchLiveNotams(auto){
+  if (window.__OFP_OFFLINE) return fetchLiveNotamsDirect(auto);
   const msg = $('#nfMsg'), btn = $('#nfGo'); const say = t => { if (msg) msg.textContent = t; };
   let mcp = null; try { mcp = await claude.use('mcp'); } catch(e){}
-  if (!mcp) { say('Live NOTAMs work when this page is opened in claude.ai with the Parallel Search connector.'); return; }
+  if (!mcp) return fetchLiveNotamsDirect(auto);
   const want = notamWanted(); if (!want.length) { say('All diversion airports already have NOTAMs from the package.'); return; }
   if (btn) btn.disabled = true; say('Fetching NOTAMs for ' + want.length + ' airports…');
   const ca = want.filter(i => /^C/.test(i)), intl = want.filter(i => !/^C/.test(i));
@@ -3281,10 +3282,58 @@ async function fetchLiveNotams(auto){
   store.set(xwxKey() + '.nf', { at: Date.now(), items: items.map(n => Object.assign({}, n, { w: n.w ? [n.w[0], isFinite(n.w[1]) ? n.w[1] : null] : null })), covered, fail });
   load(lines, false);
 }
+/* ---------- Direct live sources for the offline app (GitHub Pages), where claude.ai connectors don't exist ----------
+   TAF/METAR: MET Norway tafmetar API (worldwide, one report per line, newest last). NOTAMs: amenai.net (FAA international feed). */
+const WX_DIRECT = 'https://api.met.no/weatherapi/tafmetar/1.0/';
+async function getText(u, ms){ const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 12000); try { const r = await fetch(u, { cache: 'no-store', signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); } finally { clearTimeout(tm); } }
+function latestReport(txt, maxAgeH){
+  const ls = String(txt || '').split('\n').map(s => s.trim().replace(/^(TAF|METAR|SPECI)\s+/, '')).filter(s => /^(?:(?:AMD|COR)\s+)?[A-Z0-9]{4} \d{6}Z/.test(s));
+  const s = ls.pop(); if (!s) return null;
+  const m = s.match(/[A-Z0-9]{4} (\d{2})(\d{2})(\d{2})Z/); const now = new Date();
+  let t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), +m[1], +m[2], +m[3]); if (t > Date.now() + 86400000) t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, +m[1], +m[2], +m[3]);
+  return Date.now() - t > maxAgeH * 3600000 ? null : s.replace(/=\s*$/, '');
+}
+async function pool(list, n, fn){ const q = list.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); }
+async function fetchLiveWxDirect(auto){
+  const msg = $('#liveMsg'), btn = $('#liveGo'); const say = t => { if (msg) msg.textContent = t; };
+  const want = wxWanted(); if (!want.length) { say('Every airport on this route already has a TAF.'); return; }
+  const prev = store.get(xwxKey() + '.f');
+  if (navigator.onLine === false) { say(prev ? 'Offline: using live weather fetched ' + H(prev.at) + '.' : 'Offline: no live weather saved for this flight. Fetch it before departure.'); return; }
+  if (btn) btn.disabled = true; let done = 0; const lines = [], gotT = [], noT = [], fail = [];
+  await pool(want, 4, async icao => {
+    try { const [taf, met] = await Promise.all([getText(WX_DIRECT + 'taf.txt?icao=' + icao), getText(WX_DIRECT + 'metar.txt?icao=' + icao).catch(() => '')]);
+      const t = latestReport(taf, 30), m = latestReport(met, 6);
+      if (t) { lines.push('TAF ' + t); gotT.push(icao); } else noT.push(icao);
+      if (m) lines.push('METAR ' + m);
+    } catch(e){ fail.push(icao); }
+    done++; say('Fetching weather… ' + done + '/' + want.length);
+  });
+  if (btn) btn.disabled = false;
+  if (!gotT.length && !lines.length) { say((fail.length ? 'Couldn’t reach the weather service' : 'No current TAFs found') + (prev ? '. Still using weather fetched ' + H(prev.at) + '.' : '.')); return; }
+  store.set(xwxKey() + '.f', { text: lines.join('\n'), at: Date.now(), n: gotT.length, got: gotT, none: noT, fail, src: 'MET Norway' });
+  load(ofpLines(), false);
+}
+async function fetchLiveNotamsDirect(auto){
+  const msg = $('#nfMsg'), btn = $('#nfGo'); const say = t => { if (msg) msg.textContent = t; };
+  const want = notamWanted(); if (!want.length) { say('All diversion airports already have NOTAMs from the package.'); return; }
+  const prev = store.get(xwxKey() + '.nf');
+  if (navigator.onLine === false) { say(prev ? 'Offline: using NOTAMs fetched ' + H(prev.at) + '.' : 'Offline: no live NOTAMs saved for this flight. Fetch them before departure.'); return; }
+  if (btn) btn.disabled = true; let done = 0; const items = [], covered = [], fail = [];
+  await pool(want, 4, async icao => {
+    try { const j = JSON.parse(await getText('https://notam.amenai.net/notam/singleAirfield/' + icao, 20000)); if (j && j.data) { items.push(...C.parseAmenaiNotams(j)); covered.push(icao); } else fail.push(icao); }
+    catch(e){ fail.push(icao); }
+    done++; say('Fetching NOTAMs… ' + done + '/' + want.length);
+  });
+  if (btn) btn.disabled = false;
+  if (!covered.length) { say('Couldn’t reach the NOTAM service' + (prev ? '. Still using NOTAMs fetched ' + H(prev.at) + '.' : '.')); return; }
+  store.set(xwxKey() + '.nf', { at: Date.now(), items: items.map(n => Object.assign({}, n, { w: n.w ? [n.w[0], isFinite(n.w[1]) ? n.w[1] : null] : null })), covered, fail, src: 'amenai.net' });
+  load(lines, false);
+}
 async function fetchLiveWx(auto){
+  if (window.__OFP_OFFLINE) return fetchLiveWxDirect(auto);
   const msg = $('#liveMsg'), btn = $('#liveGo'); const say = t => { if (msg) msg.textContent = t; };
   let mcp = null; try { mcp = await claude.use('mcp'); } catch(e){}
-  if (!mcp) { say(auto ? 'Live weather: open this page in claude.ai with the Airfield Directory connector to fetch automatically.' : 'Live weather works when this page is opened in claude.ai (app or browser) with the Airfield Directory connector added.'); return; }
+  if (!mcp) return fetchLiveWxDirect(auto);
   const want = wxWanted(); if (!want.length) { say('Every airport on this route already has a TAF.'); return; }
   if (btn) btn.disabled = true; let done = 0, ok = 0; const lines = [], gotT = [], noT = [], fail = []; let stop = null;
   const one = async icao => {
